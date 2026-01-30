@@ -1,6 +1,9 @@
-#include<sys/socket.h>
-#include<netinet/ip.h>
-#include<unistd.h>
+#include <stdio.h>      // printf, perror
+#include <stdlib.h>     // exit
+#include <string.h>     // strlen, memset
+#include <unistd.h>     // read, write, close
+#include <sys/socket.h> // socket, bind, listen, accept, connect
+#include <netinet/in.h> // sockaddr_in, INADDR_*
 
 static void process_conn(int connfd);
 
