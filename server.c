@@ -45,6 +45,7 @@ int main(void) {
         socklen_t addrlen = sizeof(client_addr);  //size of the client address struct, info for Kernel
 
         //wait to accept a client connection
+        printf("Listening on port: %d", 1234);
         int connfd = accept(fd, (struct sockaddr*)&client_addr, &addrlen);
 
         if(connfd < 0) {
