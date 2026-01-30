@@ -64,7 +64,7 @@ static void process_conn(int connfd) {
 
     ssize_t n = read(connfd, rbuf, sizeof(rbuf) - 1);
     if(n < 0) {
-        msg("read() error");
+        perror("read()");
         return;
     }
     printf("Client says: %s", rbuf);
