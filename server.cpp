@@ -45,7 +45,7 @@ int main(void) {
         socklen_t addrlen = sizeof(client_addr);  //size of the client address struct, info for Kernel
 
         //wait to accept a client connection
-        printf("Listening on port: %d", 1234);
+        printf("Listening on port: %d\n", 1234);
         int connfd = accept(fd, (struct sockaddr*)&client_addr, &addrlen);
 
         if(connfd < 0) {
@@ -67,9 +67,9 @@ static void process_conn(int connfd) {
         perror("read()");
         return;
     }
-    printf("Client says: %s", rbuf);
+    printf("Client says: %s\n", rbuf);
 
-    char wbuf[] = "Hello world\n";
+    char wbuf[] = "Hello world";
 
     write(connfd, wbuf, strlen(wbuf));
 }
