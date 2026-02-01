@@ -122,8 +122,12 @@ static int32_t read_full(int connfd, char *rbuf, size_t n) {
     size_t len = 0; // no of bytes read
     while(len < n) {
         ssize_t rv = read(connfd, rbuf, n - len);
-        if(rv <= 0)
-            return -1; //EOF or unexpected eof
+        if(rv == -1) {
+            if(errno == EINTR)  //if read was interrupted
+                continue;  //retry the read
+            else
+                return -1; //fatal error
+        }
         //make sure bytes read is <= n
         assert((size_t)rv <= n);
         //increment len
