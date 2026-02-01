@@ -68,9 +68,9 @@ static int32_t query(int fd, const char* text) {
     memcpy(wbuf + 4, text, len);
 
     //write the message
-    size_t rv = write_all(fd, wbuf, 4 + len);
-    if(rv <= 0) {
-        perror("write error");
+    ssize_t rv = write_all(fd, wbuf, 4 + len);
+    if(rv == -1) {
+        perror("write error()");
         return rv;
     }
 
@@ -111,7 +111,7 @@ static int32_t query(int fd, const char* text) {
 static int32_t read_full(int connfd, char *rbuf, size_t n) {
     size_t len = 0; // no of bytes read
     while(len < n) {
-        ssize_t rv = read(connfd, rbuf, n);
+        ssize_t rv = read(connfd, rbuf, n - len);
         if(rv <= 0)
             return -1; //EOF or unexpected eof
         //make sure bytes read is <= n
@@ -127,7 +127,7 @@ static int32_t read_full(int connfd, char *rbuf, size_t n) {
 static int32_t write_all(int connfd, char *wbuf, size_t n) { 
     size_t len = 0; //no. of bytes written
     while(len < n) {
-        ssize_t rv = write(connfd, wbuf, n);
+        ssize_t rv = write(connfd, wbuf, n - len);
         if(rv <= 0)
             return -1; //error
         //make sure no of bytes written is <= n
