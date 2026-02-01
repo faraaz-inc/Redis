@@ -8,9 +8,10 @@
 #include<errno.h>       //errno
 #include<assert.h>
 
-static void process_conn(int connfd);
+static int32_t one_request(int connfd);
 static int32_t read_full(int connfd, char *rbuf, size_t n);
 static int32_t write_all(int connfd, char *wbuf, size_t n);
+static void process_conn(int connfd);
 
 int main(void) {
 
@@ -134,7 +135,7 @@ static int32_t read_full(int connfd, char *rbuf, size_t n) {
 }
 
 static int32_t write_all(int connfd, char *wbuf, size_t n) { 
-    ssize_t len = 0; //no. of bytes written
+    size_t len = 0; //no. of bytes written
     while(len < n) {
         ssize_t rv = write(connfd, wbuf, n);
         if(rv <= 0)
