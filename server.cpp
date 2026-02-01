@@ -10,7 +10,7 @@
 
 static void process_conn(int connfd);
 static int32_t read_full(int connfd, char *rbuf, size_t n);
-static int32_t read_full(int connfd, char *rbuf, size_t n);
+static int32_t write_all(int connfd, char *wbuf, size_t n);
 
 int main(void) {
 
