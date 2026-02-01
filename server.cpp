@@ -4,9 +4,13 @@
 #include <unistd.h>     // read, write, close
 #include <sys/socket.h> // socket, bind, listen, accept, connect
 #include <netinet/in.h> // sockaddr_in, INADDR_*
+#include <cstdint>      //int_32_t
+#include<errno.h>       //errno
+#include<assert.h>
 
 static void process_conn(int connfd);
-
+static int32_t read_full(int connfd, char *rbuf, size_t n);
+static int32_t read_full(int connfd, char *rbuf, size_t n);
 
 int main(void) {
 
@@ -52,14 +56,100 @@ int main(void) {
         if(connfd < 0) {
             continue; //error
         }
-        process_conn(connfd);
 
+        //handle multiple requests in a loop
+        while(true) {
+            int32_t err = one_request(connfd);
+            if(err)
+                break;
+        }
         close(connfd);
     }
 
 }
 
+const size_t k_max_msg = 4096;
 
+static int32_t one_request(int connfd) {
+    //read buffer
+    char rbuf[4 + k_max_msg];
+
+    //read 4-byte header to determine the message size
+    
+    errno = 0; //reset errno as it doesnt set to 0 if the syscalls succeed
+    int32_t err = read_full(connfd, rbuf, 4);   //read 4-bytes from the start
+    if(err) {
+        perror(errno == 0 ? "EOF\n" : "read() error\n");
+        return err;
+    }
+    //copy the 4-bytes from buffer to a variable to check the size 
+    uint32_t len = 0;
+    memcpy(&len, rbuf, 4);
+
+    //throw error if msg size > buffer size
+    if(len > k_max_msg) {
+        perror("Buffer overflow\n");
+        return -1;
+    }
+
+    //request body
+    err = read_full(connfd, &rbuf[4], len); //send the address after 4th byte (start of the message)
+    if(err) {
+        perror("read() error\n");
+        return err;
+    }
+    //do something
+    printf("Client says: %.*s", len, &rbuf[4]);
+
+    //reply using same protocol
+    
+    const char reply[] = "Hi from server\n";
+    
+    //create a write buffer
+    char wbuf[4 + sizeof(reply)];
+    //get the length of msg
+    len = (uint32_t)strlen(reply);
+    //copy the header(size of msg) in first 4 bytes of write buffer
+    memcpy(wbuf, &len, 4);
+    //copy the message after
+    memcpy(&wbuf[4], reply, len);
+
+    return write_all(connfd, wbuf, 4 + len);
+}
+
+static int32_t read_full(int connfd, char *rbuf, size_t n) {
+    size_t len = 0; // no of bytes read
+    while(len < n) {
+        ssize_t rv = read(connfd, rbuf, n);
+        if(rv <= 0)
+            return -1; //EOF or unexpected eof
+        //make sure bytes read is <= n
+        assert((size_t)rv <= n);
+        //increment len
+        len += (size_t)rv;
+        //increment buffer pointer
+        rbuf += rv;
+    }
+    return 0;
+}
+
+static int32_t write_all(int connfd, char *wbuf, size_t n) { 
+    ssize_t len = 0; //no. of bytes written
+    while(len < n) {
+        ssize_t rv = write(connfd, wbuf, n);
+        if(rv <= 0)
+            return -1; //error
+        //make sure no of bytes written is <= n
+        assert((size_t)rv <= n);
+        //increment len
+        len += rv;
+        //increment buffer pointer
+        wbuf += rv;
+    }
+    return 0;
+}
+
+//redundant
 static void process_conn(int connfd) {
     char rbuf[64] = {};
 
